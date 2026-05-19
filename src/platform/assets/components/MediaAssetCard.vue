@@ -54,6 +54,13 @@
         <i class="icon-[lucide--trash-2] size-5" />
       </LoadingOverlay>
 
+      <StarRating
+        v-if="!loading && supportsStarRating && rating !== undefined"
+        v-model="rating"
+        presentation="overlay"
+        class="absolute right-2 bottom-2 z-10 flex justify-end"
+      />
+
       <!-- Action buttons overlay (top-left) -->
       <div
         v-if="showActionsOverlay"
@@ -143,6 +150,8 @@ import { computed, defineAsyncComponent, provide, ref, toRef } from 'vue'
 import IconGroup from '@/components/button/IconGroup.vue'
 import LoadingOverlay from '@/components/common/LoadingOverlay.vue'
 import Button from '@/components/ui/button/Button.vue'
+import StarRating from '@/components/ui/star-rating/StarRating.vue'
+import { provideStarRatingHost } from '@/components/ui/star-rating/starRatingHost'
 import { getOutputAssetMetadata } from '@/platform/assets/schemas/assetMetadataSchema'
 import { isCloud } from '@/platform/distribution/types'
 import { useAssetsStore } from '@/stores/assetsStore'
@@ -180,6 +189,8 @@ function getTopComponent(kind: PreviewKind) {
   return mediaComponents.top[kind] || mediaComponents.top.other
 }
 
+const rating = defineModel<number | undefined>('rating')
+
 const { asset, loading, selected, showOutputCount, outputCount } = defineProps<{
   asset?: AssetItem
   loading?: boolean
@@ -204,6 +215,8 @@ const emit = defineEmits<{
 
 const cardContainerRef = ref<HTMLElement>()
 
+provideStarRatingHost(cardContainerRef)
+
 const isVideoPlaying = ref(false)
 const showVideoControls = ref(false)
 
@@ -223,6 +236,8 @@ const assetType = computed(() => {
 const fileKind = computed((): MediaKind => {
   return getMediaTypeFromFilename(asset?.name || '')
 })
+
+const supportsStarRating = computed(() => fileKind.value !== 'video')
 
 const previewKind = computed((): PreviewKind => {
   return getMediaTypeFromFilename(asset?.name || '')
